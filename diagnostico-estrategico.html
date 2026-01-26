@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico Estratégico - Sistema de Diagnóstico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cliente.css">
+    <style>
+        .diagnostic-progress {
+            position: sticky;
+            top: 70px;
+            z-index: 90;
+            background: white;
+            box-shadow: var(--box-shadow);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .question-area {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 16px;
+        }
+
+        .question-description {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .response-options {
+            display: flex;
+            gap: 12px;
+        }
+
+        .response-option {
+            flex: 1;
+            text-align: center;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .response-option:hover {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .response-option.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .response-option.yes.selected {
+            border-color: var(--success);
+            background: rgba(74, 222, 128, 0.1);
+        }
+
+        .response-option.no.selected {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .response-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .response-option.yes .response-icon {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success);
+        }
+
+        .response-option.no .response-icon {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .response-option.yes.selected .response-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .response-option.no.selected .response-icon {
+            background: var(--danger);
+            color: white;
+        }
+
+        .response-label {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .response-description {
+            font-size: 14px;
+            color: var(--gray);
+            text-align: center;
+        }
+
+        .navigation-buttons {
+            position: sticky;
+            bottom: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .area-section {
+            margin-bottom: 40px;
+        }
+
+        .area-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+        }
+
+        .area-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .area-title i {
+            font-size: 24px;
+        }
+
+        .area-subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .questions-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .response-options {
+                flex-direction: column;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <span class="company-name">Minha Empresa</span>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="cliente.html" class="nav-link">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="diagnostico-estrategico.html" class="nav-link active">
+                        <i class="bi bi-clipboard-check"></i>
+                        <span>Diagnóstico Estratégico</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="diagnostico-gestao.html" class="nav-link">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Questionário de Gestão</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="historico.html" class="nav-link">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Histórico</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="relatorios.html" class="nav-link">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="perfil.html" class="nav-link">
+                        <i class="bi bi-person"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar"></div>
+                    <div class="user-details">
+                        <div class="user-name">Usuário</div>
+                        <div class="user-email">usuario@empresa.com</div>
+                    </div>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Sair
+                </button>
+            </div>
+        </nav>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="btn btn-menu" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="page-title">Diagnóstico de Maturidade Estratégica</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" placeholder="Pesquisar pergunta...">
+                    </div>
+                    
+                    <div class="user-menu dropdown">
+                        <div class="d-flex align-items-center" data-bs-toggle="dropdown">
+                            <div class="user-avatar"></div>
+                            <div class="user-details ms-2">
+                                <div class="user-name">Usuário</div>
+                                <div class="user-role">Empresa</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="perfil.html">
+                                <i class="bi bi-person"></i> Meu Perfil
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="bi bi-box-arrow-right"></i> Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Conteúdo -->
+            <div class="content-wrapper">
+                <!-- Progresso -->
+                <div class="diagnostic-progress">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-1">Progresso do Diagnóstico</h5>
+                            <p class="text-muted mb-0">Responda todas as 62 perguntas</p>
+                        </div>
+                        <div class="text-end">
+                            <h3 id="progressPercentage">0%</h3>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small>Perguntas respondidas: <span id="answeredCount">0</span>/62</small>
+                        <small>Tempo estimado: 20-30min</small>
+                    </div>
+                </div>
+
+                <!-- Áreas do Diagnóstico -->
+                <div id="diagnosticAreas">
+                    <!-- As áreas serão carregadas dinamicamente -->
+                </div>
+
+                <!-- Botões de Navegação -->
+                <div class="navigation-buttons">
+                    <button class="btn btn-outline-primary" id="prevBtn" disabled onclick="prevArea()">
+                        <i class="bi bi-chevron-left"></i> Área Anterior
+                    </button>
+                    
+                    <div>
+                        <button class="btn btn-outline-secondary me-2" onclick="saveDraft()">
+                            <i class="bi bi-save"></i> Salvar Rascunho
+                        </button>
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextArea()">
+                            Próxima Área <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modal de Confirmação -->
+                <div class="modal fade" id="confirmModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary text-white">
+                                <h5 class="modal-title">Finalizar Diagnóstico</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="text-center mb-4">
+                                    <i class="bi bi-clipboard-check text-primary" style="font-size: 48px;"></i>
+                                </div>
+                                <p>Você respondeu <strong id="finalAnsweredCount">0</strong> de 62 perguntas.</p>
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    Ao finalizar, o sistema irá gerar uma análise completa da maturidade estratégica da sua empresa.
+                                </div>
+                                <p>Tem certeza que deseja finalizar o diagnóstico?</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Continuar Respondendo
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="submitDiagnostic()">
+                                    <i class="bi bi-check-circle"></i> Sim, Finalizar Diagnóstico
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal de Resultado -->
+                <div class="modal fade" id="resultModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title"><i class="bi bi-trophy"></i> Análise da IA - Diagnóstico Concluído</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" id="resultContent">
+                                <div class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Gerando análise...</span>
+                                    </div>
+                                    <p class="mt-3">Gerando análise da IA...</p>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                                <button type="button" class="btn btn-primary" onclick="window.location.href='cliente.html'">
+                                    <i class="bi bi-house"></i> Voltar ao Dashboard
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="api.js"></script>
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+    <script>
+        let questions = [];
+        let responses = {};
+        let currentAreaIndex = 0;
+        let areas = [];
+        let answeredCount = 0;
+
+        // Funções de notificação
+        function showSuccess(message) {
+            // Cria toast de sucesso
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 p-3';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `
+                <div class="toast show align-items-center text-white bg-success border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-check-circle me-2"></i>${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showError(container, message) {
+            if (typeof container === 'string') {
+                // Se for uma mensagem simples, cria toast
+                const toast = document.createElement('div');
+                toast.className = 'position-fixed bottom-0 end-0 p-3';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = `
+                    <div class="toast show align-items-center text-white bg-danger border-0" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="bi bi-exclamation-triangle me-2"></i>${container}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 5000);
+            } else {
+                // Se for um elemento DOM, insere o erro nele
+                container.innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>${message}
+                    </div>
+                `;
+            }
+        }
+
+        // Menu toggle para mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Carrega as perguntas do diagnóstico
+        async function loadStrategicQuestions() {
+            try {
+                console.log('🔄 Iniciando carregamento de perguntas...');
+                const result = await api.getStrategicQuestions();
+                console.log('📦 Resultado da API:', result);
+                
+                if (result.success) {
+                    questions = result.questions;
+                    console.log(`✅ ${questions.length} perguntas recebidas`);
+                    
+                    // Agrupa perguntas por área
+                    const areasMap = new Map();
+                    questions.forEach(question => {
+                        if (!areasMap.has(question.area)) {
+                            areasMap.set(question.area, []);
+                        }
+                        areasMap.get(question.area).push(question);
+                    });
+                    
+                    console.log('📊 Áreas encontradas:', Array.from(areasMap.keys()));
+                    
+                    // Converte para array de áreas
+                    areas = Array.from(areasMap.entries()).map(([name, questions]) => ({
+                        name,
+                        questions,
+                        icon: getAreaIcon(name)
+                    }));
+                    
+                    console.log('📋 Estrutura de áreas:', areas.map(a => `${a.name} (${a.questions.length} perguntas)`));
+                    
+                    // Renderiza as áreas
+                    renderAreas();
+                    console.log('✅ Áreas renderizadas');
+                    
+                    // Carrega respostas salvas se existirem
+                    loadSavedResponses();
+                } else {
+                    console.error('❌ Erro na API:', result.message);
+                    showError(document.getElementById('diagnosticAreas'), 'Erro ao carregar perguntas: ' + result.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar perguntas:', error);
+                showError(document.getElementById('diagnosticAreas'), 'Erro ao carregar perguntas do diagnóstico');
+            }
+        }
+
+        function getAreaIcon(areaName) {
+            const icons = {
+                'IDENTIDADE E CULTURA': 'bi-people',
+                'ESTRATÉGIA': 'bi-bullseye',
+                'PROCESSOS': 'bi-diagram-3',
+                'PESSOAS': 'bi-person-badge',
+                'COMERCIAL E MARKETING': 'bi-graph-up',
+                'RESULTADOS': 'bi-trophy'
+            };
+            return icons[areaName] || 'bi-question-circle';
+        }
+
+        function renderAreas() {
+            const container = document.getElementById('diagnosticAreas');
+            let html = '';
+            
+            areas.forEach((area, index) => {
+                const isActive = index === currentAreaIndex;
+                const areaAnswered = calculateAreaAnswered(area.questions);
+                
+                html += `
+                    <div class="area-section ${isActive ? 'active' : 'd-none'}" id="area-${index}">
+                        <div class="area-header">
+                            <div class="area-title">
+                                <i class="bi ${area.icon}"></i>
+                                <h4 class="mb-0">${area.name}</h4>
+                            </div>
+                            <p class="area-subtitle mb-0">
+                                ${area.questions.length} perguntas • 
+                                Respondidas: ${areaAnswered}/${area.questions.length}
+                            </p>
+                        </div>
+                        
+                        <div class="questions-container">
+                            ${area.questions.map((question, qIndex) => `
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <div class="question-number">${question.number}</div>
+                                        <div class="question-area">${area.name}</div>
+                                    </div>
+                                    
+                                    <div class="question-text">${question.question}</div>
+                                    
+                                    ${question.description ? `
+                                        <div class="question-description">
+                                            ${question.description}
+                                        </div>
+                                    ` : ''}
+                                    
+                                    <div class="response-options">
+                                        <div class="response-option yes ${responses[question.id] === 'S' ? 'selected' : ''}" 
+                                             data-question="${question.id}" data-value="S">
+                                            <div class="response-icon">
+                                                <i class="bi bi-check-circle"></i>
+                                            </div>
+                                            <div class="response-label">SIM</div>
+                                            <div class="response-description">
+                                                Esta prática está implementada
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="response-option no ${responses[question.id] === 'N' ? 'selected' : ''}" 
+                                             data-question="${question.id}" data-value="N">
+                                            <div class="response-icon">
+                                                <i class="bi bi-x-circle"></i>
+                                            </div>
+                                            <div class="response-label">NÃO</div>
+                                            <div class="response-description">
+                                                Esta prática não está implementada
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Adiciona event listeners às opções de resposta
+            document.querySelectorAll('.response-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = this.dataset.question;
+                    const value = this.dataset.value;
+                    
+                    // Remove seleção de outras opções para esta pergunta
+                    document.querySelectorAll(`[data-question="${questionId}"]`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Adiciona seleção à opção clicada
+                    this.classList.add('selected');
+                    
+                    // Salva resposta
+                    responses[questionId] = value;
+                    
+                    // Atualiza contadores
+                    updateProgress();
+                    
+                    // Salva automaticamente
+                    saveDraft();
+                });
+            });
+            
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        function calculateAreaAnswered(areaQuestions) {
+            return areaQuestions.filter(q => responses[q.id]).length;
+        }
+
+        function updateProgress() {
+            answeredCount = Object.keys(responses).length;
+            const percentage = Math.round((answeredCount / 62) * 100);
+            
+            document.getElementById('answeredCount').textContent = answeredCount;
+            document.getElementById('progressPercentage').textContent = percentage + '%';
+            document.getElementById('progressBar').style.width = percentage + '%';
+            
+            // Atualiza contador do modal
+            document.getElementById('finalAnsweredCount').textContent = answeredCount;
+            
+            // Atualiza contadores por área
+            areas.forEach((area, index) => {
+                const areaAnswered = calculateAreaAnswered(area.questions);
+                const areaHeader = document.querySelector(`#area-${index} .area-subtitle`);
+                if (areaHeader) {
+                    areaHeader.innerHTML = `
+                        ${area.questions.length} perguntas • 
+                        Respondidas: ${areaAnswered}/${area.questions.length}
+                    `;
+                }
+            });
+        }
+
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Botão anterior
+            if (currentAreaIndex === 0) {
+                prevBtn.disabled = true;
+                prevBtn.innerHTML = '<i class="bi bi-chevron-left"></i> Área Anterior';
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.innerHTML = `<i class="bi bi-chevron-left"></i> ${areas[currentAreaIndex - 1].name}`;
+            }
+            
+            // Botão próximo
+            if (currentAreaIndex === areas.length - 1) {
+                nextBtn.innerHTML = 'Finalizar Diagnóstico';
+                nextBtn.onclick = showConfirmationModal;
+            } else {
+                nextBtn.innerHTML = `${areas[currentAreaIndex + 1].name} <i class="bi bi-chevron-right"></i>`;
+                nextBtn.onclick = nextArea;
+            }
+        }
+
+        function nextArea() {
+            if (currentAreaIndex < areas.length - 1) {
+                // Esconde área atual
+                document.getElementById(`area-${currentAreaIndex}`).classList.add('d-none');
+                
+                // Mostra próxima área
+                currentAreaIndex++;
+                document.getElementById(`area-${currentAreaIndex}`).classList.remove('d-none');
+                
+                // Atualiza botões
+                updateNavigationButtons();
+                
+                // Rola para o topo da área
+                document.querySelector('.content-wrapper').scrollTop = 0;
+            }
+        }
+
+        function prevArea() {
+            if (currentAreaIndex > 0) {
+                // Esconde área atual
+                document.getElementById(`area-${currentAreaIndex}`).classList.add('d-none');
+                
+                // Mostra área anterior
+                currentAreaIndex--;
+                document.getElementById(`area-${currentAreaIndex}`).classList.remove('d-none');
+                
+                // Atualiza botões
+                updateNavigationButtons();
+                
+                // Rola para o topo da área
+                document.querySelector('.content-wrapper').scrollTop = 0;
+            }
+        }
+
+        function showConfirmationModal() {
+            const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+            modal.show();
+        }
+
+        async function saveDraft() {
+            try {
+                // Salva no localStorage
+                const draft = {
+                    responses,
+                    lastSaved: new Date().toISOString(),
+                    answeredCount
+                };
+                localStorage.setItem('strategic_diagnostic_draft', JSON.stringify(draft));
+                
+                showSuccess('Rascunho salvo com sucesso!');
+            } catch (error) {
+                console.error('Erro ao salvar rascunho:', error);
+            }
+        }
+
+        function loadSavedResponses() {
+            try {
+                const draft = JSON.parse(localStorage.getItem('strategic_diagnostic_draft'));
+                if (draft && draft.responses) {
+                    responses = draft.responses;
+                    answeredCount = draft.answeredCount || 0;
+                    
+                    // Atualiza interface
+                    updateProgress();
+                    
+                    // Marca respostas salvas
+                    Object.entries(responses).forEach(([questionId, value]) => {
+                        const option = document.querySelector(`[data-question="${questionId}"][data-value="${value}"]`);
+                        if (option) {
+                            option.classList.add('selected');
+                        }
+                    });
+                    
+                    showSuccess('Rascunho anterior carregado!');
+                }
+            } catch (error) {
+                console.error('Erro ao carregar rascunho:', error);
+            }
+        }
+
+        async function submitDiagnostic() {
+            try {
+                // Garante autenticação atualizada antes de salvar
+                await ensureAuthReady();
+                
+                // Fecha modal de confirmação
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+                
+                // Abre modal de resultado
+                const resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+                resultModal.show();
+                
+                // Valida se todas as perguntas foram respondidas
+                if (answeredCount < 62) {
+                    const confirm = window.confirm(`Você respondeu apenas ${answeredCount} de 62 perguntas. Deseja finalizar mesmo assim?`);
+                    if (!confirm) {
+                        resultModal.hide();
+                        return;
+                    }
+                }
+                
+                // Obtém dados do usuário
+                const userData = JSON.parse(localStorage.getItem('user_data') || sessionStorage.getItem('user_data') || '{}');
+                const companyId = userData.companyId || userData.id || '';
+                
+                // Envia respostas
+                const result = await api.saveStrategicDiagnostic(responses, companyId);
+                
+                if (result.success) {
+                    // Limpa rascunho
+                    localStorage.removeItem('strategic_diagnostic_draft');
+                    
+                    // Exibe análise no modal
+                    displayAnalysis(result);
+                } else {
+                    document.getElementById('resultContent').innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> Erro ao salvar diagnóstico: ${result.message}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro ao enviar diagnóstico:', error);
+                document.getElementById('resultContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> Erro ao enviar diagnóstico: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displayAnalysis(result) {
+            const report = result.report || {};
+            const score = report.score || 0;
+            const total = report.total || 62;
+            const percentage = report.percentage || 0;
+            const level = report.level || 'Indefinido';
+            const devolutiva = report.devolutiva || 'Análise não disponível';
+            const areas = report.areas || [];
+            
+            const levelColors = {
+                'Excelente': 'success',
+                'Atenção': 'warning',
+                'Urgente': 'danger',
+                'Crítico': 'danger'
+            };
+            
+            const color = levelColors[level] || 'info';
+            
+            document.getElementById('resultContent').innerHTML = `
+                <div class="text-center mb-4">
+                    <div class="display-1 fw-bold text-${color}">${score}/${total}</div>
+                    <h4 class="text-${color}">${level}</h4>
+                    <p class="text-muted">Maturidade Estratégica: ${percentage}%</p>
+                </div>
+                
+                <div class="alert alert-${color}">
+                    <h5><i class="bi bi-robot"></i> Análise da IA</h5>
+                    <p class="mb-0">${devolutiva}</p>
+                </div>
+                
+                ${areas && areas.length > 0 ? `
+                    <h5 class="mt-4">Análise por Área</h5>
+                    <div class="row">
+                        ${areas.map(area => `
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">${area.name}</h6>
+                                        <div class="progress mb-2" style="height: 25px;">
+                                            <div class="progress-bar bg-${area.percentage >= 70 ? 'success' : area.percentage >= 40 ? 'warning' : 'danger'}" 
+                                                 style="width: ${area.percentage}%">
+                                                ${area.score}/${area.max} (${area.percentage}%)
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">${area.level}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+                
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i> 
+                    Os resultados foram salvos com sucesso. Você pode consultá-los no dashboard.
+                </div>
+            `;
+        }
+
+        async function ensureAuthReady() {
+            try {
+                console.log('🔐 Sincronizando autenticação antes de salvar...');
+                if (window.auth) {
+                    await auth.init();
+                    console.log('✅ Auth inicializado, token:', auth.token ? auth.token.substring(0, 20) + '...' : 'NÃO ENCONTRADO');
+                    
+                    if (auth.token && window.api) {
+                        api.setToken(auth.token);
+                        console.log('✅ Token atualizado na API:', api.token ? api.token.substring(0, 20) + '...' : 'NÃO DEFINIDO');
+                    } else {
+                        console.error('❌ Falha: auth.token ou api não disponível', { 
+                            authToken: !!auth.token, 
+                            apiAvailable: !!window.api 
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Erro ao inicializar autenticação:', error);
+            }
+        }
+
+        // Inicializa diagnóstico
+        document.addEventListener('DOMContentLoaded', async function() {
+            await ensureAuthReady();
+            loadStrategicQuestions();
+            if (typeof updateUserInfo === 'function') {
+                updateUserInfo();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizar Tons de Azul - APEX</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f5f5;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 50px;
+            font-size: 16px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .color-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .color-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .color-preview {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .color-preview img {
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .color-info {
+            padding: 20px;
+        }
+
+        .color-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .color-code {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 8px;
+            background: #f8f8f8;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 4px solid #C9A24D;
+        }
+
+        .color-description {
+            font-size: 14px;
+            color: #777;
+            line-height: 1.5;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #C9A24D;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .current {
+            background: #4ade80;
+            color: white;
+        }
+
+        .sample-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sample-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .sample-item {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .sample-header {
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .sample-header h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #C9A24D;
+        }
+
+        .sample-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .sample-body {
+            background: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .sample-button {
+            background: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .sample-button button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 8px;
+            color: #1565c0;
+        }
+
+        .instructions strong {
+            color: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Visualizar Tons de Azul - APEX</h1>
+        <p class="subtitle">Veja como cada tom fica no seu sistema</p>
+
+        <div class="instructions">
+            <strong>💡 Como usar:</strong> Visualize cada tom abaixo e escolha qual você gosta mais. Depois, é só me informar o código (ex: #2d5aa0) que eu aplico!
+        </div>
+
+        <div class="color-grid">
+            <!-- Azul Royal Médio -->
+            <div class="color-card">
+                <div class="color-preview" style="background: #2d5aa0;">
+                    <div>
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 40L50 20L70 40V70H30V40Z" fill="#C9A24D" stroke="#C9A24D" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="color-info">
+                    <div class="color-name">Azul Royal Médio</div>
+                    <div class="color-code">#2d5aa0</div>
+                    <div class="color-description">Bom contraste com dourado. Próximo da elegância APEX. Equilibra leveza e sofisticação.</div>
+                    <span class="badge">⭐ Recomendado #1</span>
+                </div>
+            </div>
+
+            <!-- Azul Mais Vibrante -->
+            <div class="color-card">
+                <div class="color-preview" style="background: #3d6ab8;">
+                    <div>
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 40L50 20L70 40V70H30V40Z" fill="#C9A24D" stroke="#C9A24D" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="color-info">
+                    <div class="color-name">Azul Mais Vibrante</div>
+                    <div class="color-code">#3d6ab8</div>
+                    <div class="color-description">Um pouco mais claro. Mais dinâmico visualmente. Mantém elegância.</div>
+                </div>
+            </div>
+
+            <!-- Azul com Toque Roxo -->
+            <div class="color-card">
+                <div class="color-preview" style="background: #1f4a7f;">
+                    <div>
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 40L50 20L70 40V70H30V40Z" fill="#C9A24D" stroke="#C9A24D" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="color-info">
+                    <div class="color-name">Azul com Toque Roxo</div>
+                    <div class="color-code">#1f4a7f</div>
+                    <div class="color-description">Mais escuro mas mantém toque de roxo. Bom para look premium.</div>
+                </div>
+            </div>
+
+            <!-- Azul Periwinkle Claro -->
+            <div class="color-card">
+                <div class="color-preview" style="background: #5078c1;">
+                    <div>
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 40L50 20L70 40V70H30V40Z" fill="#C9A24D" stroke="#C9A24D" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="color-info">
+                    <div class="color-name">Azul Periwinkle Claro</div>
+                    <div class="color-code">#5078c1</div>
+                    <div class="color-description">Semelhante ao design anterior. Mais suave mas menos contraste com dourado.</div>
+                </div>
+            </div>
+
+            <!-- Azul Médio-Escuro -->
+            <div class="color-card">
+                <div class="color-preview" style="background: #1a3a6f;">
+                    <div>
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 40L50 20L70 40V70H30V40Z" fill="#C9A24D" stroke="#C9A24D" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="color-info">
+                    <div class="color-name">Azul Médio-Escuro</div>
+                    <div class="color-code">#1a3a6f</div>
+                    <div class="color-description">Bem escuro. Use se quiser um look mais sério.</div>
+                </div>
+            </div>
+
+            <!-- APEX Navy (Atual) -->
+            <div class="color-card">
+                <div class="color-preview" style="background: #001F3F;">
+                    <div>
+                        <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M30 40L50 20L70 40V70H30V40Z" fill="#C9A24D" stroke="#C9A24D" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="color-info">
+                    <div class="color-name">APEX Navy (Primária)</div>
+                    <div class="color-code">#001F3F</div>
+                    <div class="color-description">Navy profundo aplicado como cor principal institucional. Contraste premium com APEX Gold.</div>
+                    <span class="badge current">✓ ATUAL</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview dos Cards -->
+        <div class="sample-section">
+            <div class="sample-title">📱 Preview dos Cards (Escolha 1 tom para visualizar)</div>
+            
+            <div class="sample-grid" id="preview-grid">
+                <div class="sample-item">
+                    <div class="sample-header" style="background: #2d5aa0;">
+                        <h2>APEX</h2>
+                        <p>Sistema de Análise de Maturidade</p>
+                    </div>
+                    <div class="sample-body">
+                        <p style="color: #999; margin-bottom: 20px;">Visualize o card com este tom</p>
+                        <input type="text" placeholder="rafaelprata@apexbusiness.pro" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px;">
+                    </div>
+                    <div class="sample-button">
+                        <button style="background: #2d5aa0;">Entrar no Sistema</button>
+                    </div>
+                </div>
+
+                <div class="sample-item">
+                    <div class="sample-header" style="background: #3d6ab8;">
+                        <h2>APEX</h2>
+                        <p>Sistema de Análise de Maturidade</p>
+                    </div>
+                    <div class="sample-body">
+                        <p style="color: #999; margin-bottom: 20px;">Visualize o card com este tom</p>
+                        <input type="text" placeholder="rafaelprata@apexbusiness.pro" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px;">
+                    </div>
+                    <div class="sample-button">
+                        <button style="background: #3d6ab8;">Entrar no Sistema</button>
+                    </div>
+                </div>
+
+                <div class="sample-item">
+                    <div class="sample-header" style="background: #001F3F;">
+                        <h2>APEX</h2>
+                        <p>Sistema de Análise de Maturidade</p>
+                    </div>
+                    <div class="sample-body">
+                        <p style="color: #999; margin-bottom: 20px;">Visualize o card com este tom</p>
+                        <input type="text" placeholder="rafaelprata@apexbusiness.pro" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px;">
+                    </div>
+                    <div class="sample-button">
+                        <button style="background: #001F3F;">Entrar no Sistema</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 50px; text-align: center; padding: 20px; background: #fff3cd; border-radius: 10px; border-left: 4px solid #ffc107;">
+            <strong>💬 Como proceder:</strong><br>
+            Visualize os tons acima e me informe qual você prefere (ex: "aplica o #2d5aa0") que eu faço a troca no código!
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Login - APEX</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #000080;
+            --secondary-color: #000066;
+            --accent-color: #C9A24D;
+            --light-bg: #f8f9fa;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            transition: background 0.3s ease;
+        }
+
+        #app {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .color-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .color-selector h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .color-selector label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .color-selector input[type="radio"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .color-selector label:hover {
+            color: #333;
+        }
+
+        .color-code {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-left: 3px solid var(--accent-color);
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #333;
+            border-radius: 5px;
+        }
+
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            transition: background 0.3s ease;
+        }
+
+        .login-header h1 {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 28px;
+            color: var(--accent-color);
+        }
+
+        .login-header p {
+            opacity: 0.9;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .login-header i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+            color: var(--accent-color);
+        }
+
+        .login-body {
+            padding: 40px 30px;
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(65, 105, 225, 0.25);
+        }
+
+        .btn-login {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(65, 105, 225, 0.4);
+            background: var(--secondary-color);
+        }
+
+        .login-footer {
+            padding: 20px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #6c757d;
+            border: none;
+            background: transparent;
+        }
+
+        .role-option.active {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            color: var(--primary-color);
+        }
+
+        .role-option i {
+            font-size: 20px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .role-option:hover {
+            background: rgba(255,255,255,0.5);
+            color: var(--primary-color);
+        }
+
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .form-check-label {
+            font-size: 14px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .alert {
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: none;
+        }
+
+        .system-info {
+            background: rgba(65, 105, 225, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+            border: 1px solid rgba(212, 165, 100, 0.3);
+        }
+
+        @media (max-width: 576px) {
+            .color-selector {
+                max-width: 90vw;
+                top: 10px;
+                right: 10px;
+            }
+
+            .login-container {
+                max-width: 100%;
+            }
+            
+            .login-header {
+                padding: 30px 20px;
+            }
+            
+            .login-body {
+                padding: 30px 20px;
+            }
+            
+            .role-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <i class="bi bi-graph-up"></i>
+                    <h1>APEX</h1>
+                    <p>RAIO-X ESTRATÉGICO EMPRESARIAL APEX</p>
+                </div>
+
+                <div class="login-body">
+                    <div class="role-selector">
+                        <button class="role-option active" onclick="selectRole(this, 'cliente')">
+                            <i class="bi bi-building"></i>
+                            <span>Empresa</span>
+                        </button>
+                        <button class="role-option" onclick="selectRole(this, 'admin')">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Administrador</span>
+                        </button>
+                    </div>
+                    <small style="color: #6c757d; display: block; margin-bottom: 20px;">
+                        <i class="bi bi-info-circle"></i> 
+                        Selecione <strong>Administrador</strong> se você é um admin do sistema
+                    </small>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <input type="text" class="form-control" id="login-email" placeholder="seu@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" class="form-control" id="login-password" placeholder="••••••••" required>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <input type="checkbox" class="form-check-input" id="remember">
+                            <label class="form-check-label" for="remember">Lembrar-me</label>
+                        </div>
+                        <button type="submit" class="btn-login">
+                            <i class="bi bi-box-arrow-in-right"></i> Entrar no Sistema
+                        </button>
+                    </form>
+                </div>
+
+                <div class="login-footer">
+                    <p class="mb-0">© 2024 RAIO-X ESTRATÉGICO EMPRESARIAL APEX</p>
+                    <p class="mb-0 small mt-1">
+                        <i class="bi bi-shield-lock"></i> Sistema seguro | 
+                        <i class="bi bi-database"></i> Google Sheets | 
+                        <i class="bi bi-cloud-check"></i> Vercel
+                    </p>
+                </div>
+            </div>
+
+            <div class="system-info">
+                <p class="mb-0">Versão 2.0.0 | Suporte a CNPJ e EIN</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="color-selector">
+        <h3>🎨 Escolha o Azul</h3>
+        
+        <label>
+            <input type="radio" name="color" value="#2d5aa0" onchange="changeColor(this.value)">
+            Azul Royal Médio ⭐
+        </label>
+
+        <label>
+            <input type="radio" name="color" value="#3d6ab8" onchange="changeColor(this.value)">
+            Azul Mais Vibrante
+        </label>
+
+        <label>
+            <input type="radio" name="color" value="#1f4a7f" onchange="changeColor(this.value)">
+            Azul com Toque Roxo
+        </label>
+
+        <label>
+            <input type="radio" name="color" value="#5078c1" onchange="changeColor(this.value)">
+            Azul Periwinkle Claro
+        </label>
+
+        <label>
+            <input type="radio" name="color" value="#1a3a6f" onchange="changeColor(this.value)">
+            Azul Médio-Escuro
+        </label>
+
+        <label>
+            <input type="radio" name="color" value="#000080" onchange="changeColor(this.value)" checked>
+            Azul Navy Escuro ✓
+        </label>
+
+        <div class="color-code">
+            <strong>Código Atual:</strong><br>
+            <span id="colorCode">#001F3F</span>
+        </div>
+    </div>
+
+    <script>
+        function changeColor(color) {
+            document.documentElement.style.setProperty('--primary-color', color);
+            document.body.style.background = color;
+            document.getElementById('colorCode').textContent = color;
+            
+            // Atualizar cor secundária baseada na cor primária
+            const colorMap = {
+                '#2d5aa0': '#1e3a52',
+                '#3d6ab8': '#2452a3',
+                '#1f4a7f': '#142f57',
+                '#5078c1': '#325a9e',
+                '#1a3a6f': '#0f2647',
+                '#000080': '#000066'
+            };
+            
+            document.documentElement.style.setProperty('--secondary-color', colorMap[color] || '#001733');
+        }
+
+        function selectRole(element, role) {
+            document.querySelectorAll('.role-option').forEach(el => {
+                el.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Este é um preview! Clique em um dos tons de azul acima para mudar a cor.');
+        });
+
+        // Definir a cor inicial
+        document.documentElement.style.setProperty('--primary-color', '#000080');
+        document.documentElement.style.setProperty('--secondary-color', '#000066');
+    </script>
+</body>
+</html>

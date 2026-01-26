@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Administrador Inicial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+        .setup-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        .setup-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .setup-header h1 {
+            color: #4361ee;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        .result-box.success {
+            background: #d1f2eb;
+            border: 2px solid #1abc9c;
+        }
+        .result-box.error {
+            background: #f8d7da;
+            border: 2px solid #e74c3c;
+        }
+        .credentials {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .credentials strong {
+            color: #856404;
+        }
+        .btn-setup {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .btn-setup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(67, 97, 238, 0.3);
+        }
+        .btn-setup:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-card">
+        <div class="setup-header">
+            <h1>🔧 Setup do Sistema</h1>
+            <p class="text-muted">Criação do Administrador Inicial</p>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>ℹ️ Importante:</strong> Esta página cria o primeiro administrador do sistema.
+            <br>Execute apenas se o sistema estiver sem administradores cadastrados.
+        </div>
+
+        <button id="btnSetup" class="btn btn-setup">
+            🚀 Criar Administrador Padrão
+        </button>
+
+        <div id="resultBox" class="result-box">
+            <div id="resultMessage"></div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <a href="index.html" class="text-decoration-none">← Voltar para Login</a>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        document.getElementById('btnSetup').addEventListener('click', async function() {
+            const btn = this;
+            const resultBox = document.getElementById('resultBox');
+            const resultMessage = document.getElementById('resultMessage');
+
+            // Desabilita botão
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Criando administrador...';
+
+            try {
+                console.log('Chamando API para criar admin...');
+                const result = await api.request('setup-initial-admin', {});
+                console.log('Resultado:', result);
+
+                resultBox.style.display = 'block';
+
+                if (result.success) {
+                    resultBox.className = 'result-box success';
+                    
+                    let html = `
+                        <h5>✅ ${result.message}</h5>
+                    `;
+
+                    if (result.credentials) {
+                        html += `
+                            <div class="credentials">
+                                <h6>🔑 Credenciais Criadas:</h6>
+                                <p class="mb-1"><strong>Email:</strong> rafaelprata@apexbusiness.pro</p>
+                                <p class="mb-1"><strong>Senha:</strong> ${result.credentials.password}</p>
+                                <p class="mb-0 mt-2">
+                                    <small class="text-danger">⚠️ ${result.credentials.warning}</small>
+                                </p>
+                            </div>
+                            <div class="mt-3">
+                                <a href="index.html" class="btn btn-primary">Fazer Login Agora</a>
+                            </div>
+                        `;
+                    } else if (result.adminCount) {
+                        html += `
+                            <p class="mt-2">Número de administradores existentes: ${result.adminCount}</p>
+                        `;
+                    }
+
+                    resultMessage.innerHTML = html;
+                } else {
+                    resultBox.className = 'result-box error';
+                    resultMessage.innerHTML = `
+                        <h5>❌ Erro</h5>
+                        <p>${result.message || 'Erro desconhecido'}</p>
+                        ${result.error ? `<small class="text-muted">${result.error}</small>` : ''}
+                    `;
+                }
+            } catch (error) {
+                console.error('Erro ao criar admin:', error);
+                resultBox.style.display = 'block';
+                resultBox.className = 'result-box error';
+                resultMessage.innerHTML = `
+                    <h5>❌ Erro na Conexão</h5>
+                    <p>${error.message}</p>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Executar Novamente';
+            }
+        });
+    </script>
+</body>
+</html>

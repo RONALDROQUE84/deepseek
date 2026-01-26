@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios - Sistema de Diagnóstico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/cliente.css">
+    <style>
+        .report-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .report-score {
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 1;
+            margin: 20px 0;
+        }
+
+        .report-level {
+            font-size: 24px;
+            font-weight: 600;
+            padding: 10px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            border-bottom: 2px solid var(--gray-light);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .area-score {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: var(--light-bg);
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+        }
+
+        .area-score-chart {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .area-score-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .area-score-info {
+            flex: 1;
+        }
+
+        .area-score-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .area-score-details {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .recommendation-item {
+            padding: 20px;
+            border-left: 4px solid var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+            margin-bottom: 15px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+
+        .recommendation-item.success {
+            border-left-color: var(--success);
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        .recommendation-item.warning {
+            border-left-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .recommendation-item.danger {
+            border-left-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .action-plan-item {
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .action-priority {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .action-priority.high {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .action-priority.medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .action-priority.low {
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--success);
+        }
+
+        .action-timeline {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--gray);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .export-options {
+            position: sticky;
+            top: 90px;
+            z-index: 80;
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .comparison-table th {
+            background: var(--gray-light);
+            font-weight: 600;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 30px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px var(--primary);
+        }
+
+        .timeline-date {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        @media print {
+            .sidebar, .main-header, .export-options, .navigation-buttons {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+            }
+            
+            .content-wrapper {
+                padding: 0 !important;
+            }
+            
+            .report-header {
+                padding: 20px !important;
+            }
+            
+            .section-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <span class="company-name">Minha Empresa</span>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="diagnostico-estrategico.html" class="nav-link">
+                        <i class="bi bi-clipboard-check"></i>
+                        <span>Raio X Empresarial</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="diagnostico-gestao.html" class="nav-link">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Questionário de Gestão</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="historico.html" class="nav-link">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Histórico</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="relatorios.html" class="nav-link active">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="perfil.html" class="nav-link">
+                        <i class="bi bi-person"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar"></div>
+                    <div class="user-details">
+                        <div class="user-name">Usuário</div>
+                        <div class="user-email">rafaelprata@apexbusiness.pro</div>
+                    </div>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Sair
+                </button>
+            </div>
+        </nav>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="btn btn-menu" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="page-title">Relatórios</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" placeholder="Pesquisar relatório...">
+                    </div>
+                    
+                    <div class="user-menu dropdown">
+                        <div class="d-flex align-items-center" data-bs-toggle="dropdown">
+                            <div class="user-avatar"></div>
+                            <div class="user-details ms-2">
+                                <div class="user-name">Usuário</div>
+                                <div class="user-role">Empresa</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="perfil.html">
+                                <i class="bi bi-person"></i> Meu Perfil
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="bi bi-box-arrow-right"></i> Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Conteúdo -->
+            <div class="content-wrapper">
+                <!-- Opções de Exportação -->
+                <div class="export-options">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Relatório de Diagnóstico</h5>
+                            <p class="text-muted mb-0" id="reportType">Carregando...</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="window.print()">
+                                <i class="bi bi-printer"></i> Imprimir
+                            </button>
+                            <button class="btn btn-outline-success" onclick="exportPDF()">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="exportCSV()">
+                                <i class="bi bi-file-earmark-spreadsheet"></i> CSV
+                            </button>
+                            <button class="btn btn-outline-info" onclick="exportJSON()">
+                                <i class="bi bi-code-slash"></i> JSON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Relatório -->
+                <div id="reportContent">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-3 text-muted">Carregando relatório...</p>
+                    </div>
+                </div>
+
+                <!-- Botões de Navegação -->
+                <div class="navigation-buttons">
+                    <button class="btn btn-outline-primary" onclick="goBack()">
+                        <i class="bi bi-arrow-left"></i> Voltar para Histórico
+                    </button>
+                    <div>
+                        <button class="btn btn-outline-success me-2" onclick="compareWithPrevious()">
+                            <i class="bi bi-graph-up"></i> Comparar com Anterior
+                        </button>
+                        <button class="btn btn-primary" onclick="startNewDiagnostic()">
+                            <i class="bi bi-plus-circle"></i> Novo Diagnóstico
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Comparação -->
+    <div class="modal fade" id="comparisonModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Comparação de Resultados</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="comparisonContent">
+                        <!-- Conteúdo da comparação será carregado aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script>
+        let currentReport = null;
+        let reportType = '';
+        let reportId = '';
+
+        // Menu toggle para mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Obtém parâmetros da URL
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            reportType = params.get('type') || '';
+            reportId = params.get('id') || '';
+            
+            if (!reportType || !reportId) {
+                window.location.href = 'historico.html';
+                return;
+            }
+            
+            document.getElementById('reportType').textContent = 
+                reportType === 'strategic' ? 'Raio X Empresarial' : 'Raio X de Gestão';
+        }
+
+        // Carrega o relatório
+        async function loadReport() {
+            try {
+                // Simula carregamento do relatório
+                // Na implementação real, você buscaria os dados da API
+                
+                if (reportType === 'strategic') {
+                    await loadStrategicReport();
+                } else {
+                    await loadManagementReport();
+                }
+                
+            } catch (error) {
+                console.error('Erro ao carregar relatório:', error);
+                document.getElementById('reportContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Erro ao carregar relatório: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function loadStrategicReport() {
+            // Busca dados do diagnóstico estratégico
+            // Esta é uma implementação de exemplo
+            const report = {
+                id: reportId,
+                type: 'strategic',
+                date: '2024-01-15',
+                score: 45,
+                total: 62,
+                percentage: 73,
+                level: 'Excelente',
+                color: 'success',
+                companyName: 'Minha Empresa Ltda.',
+                areas: [
+                    {
+                        name: 'IDENTIDADE E CULTURA',
+                        score: 10,
+                        max: 12,
+                        percentage: 83,
+                        color: 'success',
+                        recommendations: [
+                            'Mantenha a comunicação transparente com a equipe',
+                            'Continue promovendo a cultura de inovação',
+                            'Documente os valores organizacionais'
+                        ]
+                    },
+                    {
+                        name: 'ESTRATÉGIA',
+                        score: 5,
+                        max: 6,
+                        percentage: 83,
+                        color: 'success',
+                        recommendations: [
+                            'Revise o planejamento estratégico anualmente',
+                            'Alinhe metas departamentais com a estratégia geral',
+                            'Comunique a estratégia para todos os níveis'
+                        ]
+                    },
+                    {
+                        name: 'PROCESSOS',
+                        score: 2,
+                        max: 3,
+                        percentage: 67,
+                        color: 'warning',
+                        recommendations: [
+                            'Documente os principais processos',
+                            'Implemente indicadores de eficiência',
+                            'Revise processos trimestralmente'
+                        ]
+                    },
+                    {
+                        name: 'PESSOAS',
+                        score: 15,
+                        max: 18,
+                        percentage: 83,
+                        color: 'success',
+                        recommendations: [
+                            'Mantenha o programa de desenvolvimento',
+                            'Implemente pesquisa de satisfação anual',
+                            'Capacite líderes em gestão de pessoas'
+                        ]
+                    },
+                    {
+                        name: 'COMERCIAL E MARKETING',
+                        score: 4,
+                        max: 6,
+                        percentage: 67,
+                        color: 'warning',
+                        recommendations: [
+                            'Analise concorrência regularmente',
+                            'Implemente CRM se ainda não tiver',
+                            'Defina indicadores de performance comercial'
+                        ]
+                    },
+                    {
+                        name: 'RESULTADOS',
+                        score: 9,
+                        max: 17,
+                        percentage: 53,
+                        color: 'warning',
+                        recommendations: [
+                            'Implemente dashboard de resultados',
+                            'Estabeleça metas SMART por departamento',
+                            'Analise desvios mensalmente'
+                        ]
+                    }
+                ],
+                overallRecommendations: [
+                    'Mantenha o excelente trabalho na cultura organizacional',
+                    'Foque em melhorar os processos e resultados financeiros',
+                    'Implemente um sistema de monitoramento contínuo',
+                    'Capacite a equipe em análise de dados',
+                    'Estabeleça plano de ação para as áreas de atenção'
+                ],
+                actionPlan: [
+                    {
+                        priority: 'high',
+                        action: 'Implementar sistema de monitoramento de resultados',
+                        responsible: 'Diretoria',
+                        timeline: '30 dias',
+                        status: 'pending'
+                    },
+                    {
+                        priority: 'medium',
+                        action: 'Documentar processos críticos',
+                        responsible: 'Gerência de Processos',
+                        timeline: '60 dias',
+                        status: 'pending'
+                    },
+                    {
+                        priority: 'low',
+                        action: 'Realizar workshop de valores organizacionais',
+                        responsible: 'RH',
+                        timeline: '90 dias',
+                        status: 'pending'
+                    }
+                ]
+            };
+
+            currentReport = report;
+            renderStrategicReport(report);
+        }
+
+        function renderStrategicReport(report) {
+            const container = document.getElementById('reportContent');
+            
+            let html = `
+                <div class="report-header">
+                    <h1>Relatório de Maturidade Estratégica</h1>
+                    <p class="lead">${report.companyName}</p>
+                    <p>Data: ${new Date(report.date).toLocaleDateString('pt-BR')}</p>
+                    
+                    <div class="report-score">${report.score}<small>/62</small></div>
+                    
+                    <div class="report-level bg-${report.color}">
+                        ${report.level} (${report.percentage}%)
+                    </div>
+                    
+                    <p class="mt-3">
+                        <i class="bi bi-info-circle"></i>
+                        Pontuação baseada em 62 perguntas sobre 6 áreas estratégicas
+                    </p>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-speedometer"></i>
+                        Visão Geral do Desempenho
+                    </h3>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="scoreChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <canvas id="areaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-${report.color}">
+                        <h5><i class="bi bi-chat-square-quote"></i> Análise da IA</h5>
+                        <p>Sua empresa demonstra <strong>${report.level.toLowerCase()}</strong> em maturidade estratégica. 
+                        ${report.percentage >= 66 ? 'Continue mantendo as melhores práticas e busque a excelência operacional.' : 
+                          report.percentage >= 33 ? 'Existem áreas de oportunidade que podem melhorar significativamente seu desempenho.' :
+                          'É necessário atenção urgente nas áreas críticas para garantir a sustentabilidade do negócio.'}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-bar-chart"></i>
+                        Análise por Área Estratégica
+                    </h3>
+                    
+                    ${report.areas.map(area => `
+                        <div class="area-score">
+                            <div class="area-score-chart">
+                                <canvas width="100" height="100" id="area-${area.name.replace(/\s+/g, '-')}"></canvas>
+                                <div class="area-score-value">${area.percentage}%</div>
+                            </div>
+                            <div class="area-score-info">
+                                <div class="area-score-name">${area.name}</div>
+                                <div class="area-score-details">
+                                    Pontuação: ${area.score}/${area.max} • 
+                                    Nível: <span class="badge bg-${area.color}">${area.percentage >= 66 ? 'Excelente' : area.percentage >= 33 ? 'Atenção' : 'Crítico'}</span>
+                                </div>
+                                <div class="mt-2">
+                                    <strong>Recomendações:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        ${area.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-lightbulb"></i>
+                        Recomendações Estratégicas
+                    </h3>
+                    
+                    ${report.overallRecommendations.map((rec, index) => `
+                        <div class="recommendation-item ${index < 2 ? 'success' : index < 4 ? 'warning' : 'danger'}">
+                            <div class="d-flex align-items-start">
+                                <i class="bi ${index < 2 ? 'bi-check-circle' : index < 4 ? 'bi-exclamation-circle' : 'bi-exclamation-triangle'} 
+                                   me-2 mt-1 ${index < 2 ? 'text-success' : index < 4 ? 'text-warning' : 'text-danger'}"></i>
+                                <div>
+                                    <strong>${rec}</strong>
+                                    <p class="mb-0 mt-1">
+                                        ${index < 2 ? 'Ação de manutenção' : index < 4 ? 'Ação de melhoria' : 'Ação crítica'}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-calendar-check"></i>
+                        Plano de Ação
+                    </h3>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Ação</th>
+                                <th>Prioridade</th>
+                                <th>Responsável</th>
+                                <th>Prazo</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${report.actionPlan.map(action => `
+                                <tr>
+                                    <td>${action.action}</td>
+                                    <td>
+                                        <span class="action-priority ${action.priority}">
+                                            ${action.priority === 'high' ? 'Alta' : action.priority === 'medium' ? 'Média' : 'Baixa'}
+                                        </span>
+                                    </td>
+                                    <td>${action.responsible}</td>
+                                    <td>
+                                        <div class="action-timeline">
+                                            <i class="bi bi-calendar"></i> ${action.timeline}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge ${action.status === 'completed' ? 'bg-success' : 'bg-warning'}">
+                                            ${action.status === 'completed' ? 'Concluído' : 'Pendente'}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="timeline mt-4">
+                        <h5>Cronograma de Implementação</h5>
+                        ${report.actionPlan.map(action => `
+                            <div class="timeline-item">
+                                <div class="timeline-date">${action.timeline}</div>
+                                <div class="timeline-content">
+                                    <strong>${action.action}</strong>
+                                    <p class="mb-0">Responsável: ${action.responsible}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-graph-up"></i>
+                        Evolução e Próximos Passos
+                    </h3>
+                    
+                    <div class="alert alert-info">
+                        <h5><i class="bi bi-arrow-repeat"></i> Ciclo de Melhoria Contínua</h5>
+                        <p>Recomendamos realizar um novo diagnóstico em 6 meses para medir a evolução e ajustar o plano de ação.</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Metas para o Próximo Período</h6>
+                            <ul>
+                                <li>Aumentar pontuação geral para 80%</li>
+                                <li>Converter todas as áreas amarelas em verdes</li>
+                                <li>Implementar 100% do plano de ação</li>
+                                <li>Realizar 2 workshops de capacitação</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Indicadores de Sucesso</h6>
+                            <ul>
+                                <li>Redução de custos em 10%</li>
+                                <li>Aumento de produtividade em 15%</li>
+                                <li>Melhoria na satisfação do cliente</li>
+                                <li>Redução de turnover em 20%</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            
+            // Renderiza gráficos
+            renderStrategicCharts(report);
+        }
+
+        function renderStrategicCharts(report) {
+            // Gráfico de score
+            const scoreCtx = document.getElementById('scoreChart');
+            new Chart(scoreCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pontuação', 'Restante'],
+                    datasets: [{
+                        data: [report.score, report.total - report.score],
+                        backgroundColor: [getColorByPercentage(report.percentage), '#e2e8f0'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw} pontos`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de áreas
+            const areaCtx = document.getElementById('areaChart');
+            new Chart(areaCtx, {
+                type: 'radar',
+                data: {
+                    labels: report.areas.map(a => a.name.split(' ')[0]),
+                    datasets: [{
+                        label: 'Desempenho por Área',
+                        data: report.areas.map(a => a.percentage),
+                        backgroundColor: 'rgba(67, 97, 238, 0.2)',
+                        borderColor: 'rgb(67, 97, 238)',
+                        pointBackgroundColor: 'rgb(67, 97, 238)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(67, 97, 238)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+
+            // Gráficos de pizza para cada área
+            report.areas.forEach(area => {
+                const ctx = document.getElementById(`area-${area.name.replace(/\s+/g, '-')}`);
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            datasets: [{
+                                data: [area.score, area.max - area.score],
+                                backgroundColor: [getColorByPercentage(area.percentage), '#e2e8f0'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: false,
+                            cutout: '75%',
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    enabled: false
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        async function loadManagementReport() {
+            // Implementação similar para relatório de gestão
+            // Esta é uma implementação de exemplo
+            const report = {
+                id: reportId,
+                type: 'management',
+                date: '2024-01-15',
+                overall: {
+                    level: 'EM DESENVOLVIMENTO',
+                    color: 'warning',
+                    label: 'SINAL AMARELO',
+                    percentage: 65,
+                    devolutiva: 'Você já planeja, mas precisa priorizar melhor. Indicadores existem, mas precisam ser mais estratégicos.',
+                    acaoImediata: 'Escolha um ponto amarelo para melhorar significativamente e um verde para manter como exemplo.'
+                },
+                distribution: {
+                    verde: 3,
+                    amarelo: 5,
+                    vermelho: 3,
+                    total: 11
+                },
+                categories: [
+                    { name: 'Visão Estratégica', color: 'verde', score: 3, weight: 3 },
+                    { name: 'Competência Analítica', color: 'amarelo', score: 2, weight: 2 },
+                    { name: 'Indicadores e Metas', color: 'amarelo', score: 2, weight: 3 },
+                    { name: 'Domínio Tecnológico', color: 'vermelho', score: 1, weight: 2 },
+                    { name: 'Processos', color: 'verde', score: 3, weight: 3 },
+                    { name: 'Execução', color: 'amarelo', score: 2, weight: 3 },
+                    { name: 'Feedback', color: 'amarelo', score: 2, weight: 2 },
+                    { name: 'Data-Driven', color: 'vermelho', score: 1, weight: 2 },
+                    { name: 'Comunicação', color: 'verde', score: 3, weight: 2 },
+                    { name: 'Cliente', color: 'amarelo', score: 2, weight: 3 },
+                    { name: 'Priorização', color: 'vermelho', score: 1, weight: 2 }
+                ],
+                actionPlan: [
+                    {
+                        category: 'Domínio Tecnológico',
+                        priority: 'high',
+                        actions: ['Implementar CRM básico', 'Automatizar 1 processo manual'],
+                        timeline: '30 dias'
+                    },
+                    {
+                        category: 'Data-Driven',
+                        priority: 'high',
+                        actions: ['Criar dashboard básico', 'Definir 5 KPIs essenciais'],
+                        timeline: '30 dias'
+                    },
+                    {
+                        category: 'Indicadores e Metas',
+                        priority: 'medium',
+                        actions: ['Refinar métricas existentes', 'Implementar acompanhamento semanal'],
+                        timeline: '60 dias'
+                    }
+                ]
+            };
+
+            currentReport = report;
+            renderManagementReport(report);
+        }
+
+        function renderManagementReport(report) {
+            const container = document.getElementById('reportContent');
+            
+            let html = `
+                <div class="report-header" style="background: linear-gradient(135deg, 
+                    ${report.overall.color === 'success' ? '#4ade80, #16a34a' : 
+                      report.overall.color === 'warning' ? '#f59e0b, #d97706' : 
+                      '#ef4444, #dc2626'})">
+                    <h1>Relatório de Nível de Gestão</h1>
+                    <p class="lead">${report.overall.label}</p>
+                    <p>Data: ${new Date(report.date).toLocaleDateString('pt-BR')}</p>
+                    
+                    <div class="report-score">${report.overall.percentage}<small>%</small></div>
+                    
+                    <div class="report-level bg-${report.overall.color}">
+                        ${report.overall.level}
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="color-indicator green mb-2 mx-auto"></div>
+                            <h3>${report.distribution.verde}</h3>
+                            <p>Alta Performance</p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="color-indicator yellow mb-2 mx-auto"></div>
+                            <h3>${report.distribution.amarelo}</h3>
+                            <p>Em Desenvolvimento</p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="color-indicator red mb-2 mx-auto"></div>
+                            <h3>${report.distribution.vermelho}</h3>
+                            <p>Crítico</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-chat-square-quote"></i>
+                        Análise do Nível de Gestão
+                    </h3>
+                    
+                    <div class="alert alert-${report.overall.color}">
+                        <h5><i class="bi bi-info-circle"></i> Devolutiva da IA</h5>
+                        <p>${report.overall.devolutiva}</p>
+                    </div>
+                    
+                    <div class="alert alert-light">
+                        <h5><i class="bi bi-lightning"></i> Ação Imediata</h5>
+                        <p>${report.overall.acaoImediata}</p>
+                    </div>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-palette"></i>
+                        Distribuição das Categorias
+                    </h3>
+                    
+                    <div class="chart-container">
+                        <canvas id="managementChart"></canvas>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        ${report.categories.map(category => `
+                            <div class="col-md-4 mb-3">
+                                <div class="color-option ${category.color} ${category.color === 'verde' ? 'selected' : category.color === 'amarelo' ? 'selected' : 'selected'}" style="opacity: 1; cursor: default;">
+                                    <div class="color-indicator ${category.color}">
+                                        <i class="bi ${category.color === 'verde' ? 'bi-check-circle' : category.color === 'amarelo' ? 'bi-exclamation-circle' : 'bi-exclamation-triangle'}"></i>
+                                    </div>
+                                    <div class="color-label">${category.name}</div>
+                                    <div class="color-description">
+                                        ${category.color === 'verde' ? 'Alta Performance' : category.color === 'amarelo' ? 'Em Desenvolvimento' : 'Disfuncional'}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Áreas Críticas (Vermelho)
+                    </h3>
+                    
+                    ${report.categories.filter(c => c.color === 'vermelho').map(category => `
+                        <div class="alert alert-danger">
+                            <h5><i class="bi bi-exclamation-triangle"></i> ${category.name}</h5>
+                            <p class="mb-2">Esta categoria requer atenção urgente. Recomendamos:</p>
+                            <ul class="mb-0">
+                                <li>Implementar ações corretivas imediatas</li>
+                                <li>Alocar recursos prioritários</li>
+                                <li>Monitorar progresso semanalmente</li>
+                                <li>Buscar capacitação específica</li>
+                            </ul>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-calendar-check"></i>
+                        Plano de Ação Prioritário
+                    </h3>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Categoria</th>
+                                <th>Prioridade</th>
+                                <th>Ações</th>
+                                <th>Prazo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${report.actionPlan.map(plan => `
+                                <tr>
+                                    <td>${plan.category}</td>
+                                    <td>
+                                        <span class="action-priority ${plan.priority}">
+                                            ${plan.priority === 'high' ? 'Alta' : plan.priority === 'medium' ? 'Média' : 'Baixa'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <ul class="mb-0">
+                                            ${plan.actions.map(action => `<li>${action}</li>`).join('')}
+                                        </ul>
+                                    </td>
+                                    <td>${plan.timeline}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="section-card">
+                    <h3 class="section-title">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        Evolução Recomendada
+                    </h3>
+                    
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-date">Fase 1 (1 mês)</div>
+                            <div class="timeline-content">
+                                <strong>Estabilização</strong>
+                                <p class="mb-0">Resolver categorias vermelhas. Implementar sistema básico de gestão.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Fase 2 (3 meses)</div>
+                            <div class="timeline-content">
+                                <strong>Desenvolvimento</strong>
+                                <p class="mb-0">Transformar amarelos em verdes. Consolidar processos e indicadores.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">Fase 3 (6 meses)</div>
+                            <div class="timeline-content">
+                                <strong>Excelência</strong>
+                                <p class="mb-0">Otimizar áreas verdes. Escalar melhores práticas para toda organização.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            
+            // Renderiza gráfico de gestão
+            renderManagementChart(report);
+        }
+
+        function renderManagementChart(report) {
+            const ctx = document.getElementById('managementChart');
+            
+            const colors = report.categories.map(c => 
+                c.color === 'verde' ? '#4ade80' : 
+                c.color === 'amarelo' ? '#f59e0b' : '#ef4444'
+            );
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: report.categories.map(c => c.name.split(' ')[0]),
+                    datasets: [{
+                        label: 'Pontuação',
+                        data: report.categories.map(c => c.score * c.weight),
+                        backgroundColor: colors,
+                        borderColor: colors.map(c => c.replace('0.8', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 9, // Máximo possível (3 * 3)
+                            title: {
+                                display: true,
+                                text: 'Pontuação Ponderada'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Categorias de Gestão'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const cat = report.categories[context.dataIndex];
+                                    return `${cat.name}: ${cat.score}/3 (peso: ${cat.weight})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function getColorByPercentage(percentage) {
+            if (percentage >= 66) return '#4ade80'; // Verde
+            if (percentage >= 33) return '#f59e0b'; // Amarelo
+            return '#ef4444'; // Vermelho
+        }
+
+        function exportPDF() {
+            showSuccess('Gerando PDF...');
+            // Na implementação real, você usaria uma biblioteca como jsPDF
+            setTimeout(() => {
+                showSuccess('PDF gerado com sucesso!');
+            }, 1000);
+        }
+
+        function exportCSV() {
+            showSuccess('Exportando CSV...');
+            // Implementação de exportação CSV
+            setTimeout(() => {
+                showSuccess('CSV exportado com sucesso!');
+            }, 1000);
+        }
+
+        function exportJSON() {
+            showSuccess('Exportando JSON...');
+            // Cria e baixa o arquivo JSON
+            const dataStr = JSON.stringify(currentReport, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `relatorio-${reportType}-${reportId}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showSuccess('JSON exportado com sucesso!');
+        }
+
+        function goBack() {
+            window.location.href = 'historico.html';
+        }
+
+        function compareWithPrevious() {
+            const modal = new bootstrap.Modal(document.getElementById('comparisonModal'));
+            modal.show();
+            
+            // Carrega comparação
+            loadComparison();
+        }
+
+        async function loadComparison() {
+            // Implementação de exemplo para comparação
+            const content = `
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Funcionalidade de comparação será implementada na próxima versão.
+                </div>
+                <div class="text-center py-5">
+                    <i class="bi bi-graph-up-arrow text-muted" style="font-size: 48px;"></i>
+                    <p class="mt-3 text-muted">Em desenvolvimento</p>
+                </div>
+            `;
+            
+            document.getElementById('comparisonContent').innerHTML = content;
+        }
+
+        function startNewDiagnostic() {
+            if (reportType === 'strategic') {
+                window.location.href = 'diagnostico-estrategico.html';
+            } else {
+                window.location.href = 'diagnostico-gestao.html';
+            }
+        }
+
+        // Inicializa relatório
+        document.addEventListener('DOMContentLoaded', function() {
+            getUrlParams();
+            loadReport();
+            updateUserInfo();
+        });
+    </script>
+</body>
+</html>

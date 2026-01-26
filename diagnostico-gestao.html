@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionário de Gestão - Sistema de Diagnóstico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cliente.css">
+    <style>
+        .management-progress {
+            position: sticky;
+            top: 70px;
+            z-index: 90;
+            background: white;
+            box-shadow: var(--box-shadow);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .category-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .category-title i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .category-description {
+            color: var(--gray);
+            margin-bottom: 0;
+        }
+
+        .category-body {
+            padding: 20px;
+        }
+
+        .question-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+
+        .practice-tip {
+            background: rgba(6, 182, 212, 0.1);
+            border-left: 4px solid var(--info);
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+
+        .practice-tip strong {
+            color: var(--info);
+        }
+
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .color-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .color-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .color-option {
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
+        .color-option:hover {
+            transform: translateY(-2px);
+        }
+
+        .color-option.red:hover {
+            border-color: var(--danger);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.1);
+        }
+
+        .color-option.yellow:hover {
+            border-color: var(--warning);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.1);
+        }
+
+        .color-option.green:hover {
+            border-color: var(--success);
+            box-shadow: 0 5px 15px rgba(74, 222, 128, 0.1);
+        }
+
+        .color-option.selected {
+            border-width: 3px;
+        }
+
+        .color-option.red.selected {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .color-option.yellow.selected {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .color-option.green.selected {
+            border-color: var(--success);
+            background: rgba(74, 222, 128, 0.05);
+        }
+
+        .color-indicator {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .color-indicator.red {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+
+        .color-indicator.yellow {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+        }
+
+        .color-indicator.green {
+            background: linear-gradient(135deg, var(--success), #16a34a);
+        }
+
+        .color-label {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .color-description {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .color-details {
+            font-size: 13px;
+            color: var(--gray);
+            font-style: italic;
+        }
+
+        .navigation-buttons {
+            position: sticky;
+            bottom: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .category-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .category-progress .badge {
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <span class="company-name">Minha Empresa</span>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="cliente.html" class="nav-link">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="diagnostico-estrategico.html" class="nav-link">
+                        <i class="bi bi-clipboard-check"></i>
+                        <span>Raio X Empresarial</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="diagnostico-gestao.html" class="nav-link active">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Questionário de Gestão</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="historico.html" class="nav-link">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Histórico</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="relatorios.html" class="nav-link">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Relatórios</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="perfil.html" class="nav-link">
+                        <i class="bi bi-person"></i>
+                        <span>Meu Perfil</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar"></div>
+                    <div class="user-details">
+                        <div class="user-name">Usuário</div>
+                        <div class="user-email">rafaelprata@apexbusiness.pro</div>
+                    </div>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Sair
+                </button>
+            </div>
+        </nav>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="btn btn-menu" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h1 class="page-title">Questionário de Nível de Gestão</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" placeholder="Pesquisar categoria...">
+                    </div>
+                    
+                    <div class="user-menu dropdown">
+                        <div class="d-flex align-items-center" data-bs-toggle="dropdown">
+                            <div class="user-avatar"></div>
+                            <div class="user-details ms-2">
+                                <div class="user-name">Usuário</div>
+                                <div class="user-role">Empresa</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="perfil.html">
+                                <i class="bi bi-person"></i> Meu Perfil
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" onclick="logout()">
+                                <i class="bi bi-box-arrow-right"></i> Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Conteúdo -->
+            <div class="content-wrapper">
+                <!-- Progresso -->
+                <div class="management-progress">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-1">Progresso do Questionário</h5>
+                            <p class="text-muted mb-0">Avalie 11 categorias de gestão</p>
+                        </div>
+                        <div class="text-end">
+                            <h3 id="progressPercentage">0%</h3>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small>Categorias respondidas: <span id="answeredCount">0</span>/11</small>
+                        <small>Tempo estimado: 10-15min</small>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <div class="color-indicator green me-2"></div>
+                                <small>Verde: <span id="greenCount">0</span></small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <div class="color-indicator yellow me-2"></div>
+                                <small>Amarelo: <span id="yellowCount">0</span></small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <div class="color-indicator red me-2"></div>
+                                <small>Vermelho: <span id="redCount">0</span></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categorias -->
+                <div id="managementCategories">
+                    <!-- Categorias serão carregadas dinamicamente -->
+                </div>
+
+                <!-- Botões de Navegação -->
+                <div class="navigation-buttons">
+                    <button class="btn btn-outline-secondary me-2" onclick="saveDraft()">
+                        <i class="bi bi-save"></i> Salvar Rascunho
+                    </button>
+                    <button class="btn btn-primary" id="submitBtn" onclick="submitManagementDiagnostic()">
+                        <i class="bi bi-check-circle"></i> Finalizar Questionário
+                    </button>
+                </div>
+
+                <!-- Modal de Análise -->
+                <div class="modal fade" id="analysisModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header bg-primary text-white">
+                                <h5 class="modal-title">Análise do Questionário</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="text-center mb-4">
+                                    <div id="overallLevel" class="display-6 fw-bold mb-3"></div>
+                                    <div id="overallScore" class="h4 mb-4"></div>
+                                </div>
+                                
+                                <div id="analysisContent">
+                                    <!-- Conteúdo da análise será carregado aqui -->
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Continuar Respondendo
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="confirmSubmit()">
+                                    Confirmar e Salvar
+                                </button>
+                                <button type="button" class="btn btn-success d-none" id="btnBackToDashboard" onclick="window.location.href='cliente.html'">
+                                    <i class="bi bi-house"></i> Voltar ao Dashboard
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="api.js"></script>
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+    <script>
+        let questions = [];
+        let responses = {};
+        let answeredCount = 0;
+
+        // Funções de notificação
+        function showSuccess(message) {
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 p-3';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `
+                <div class="toast show align-items-center text-white bg-success border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-check-circle me-2"></i>${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showError(container, message) {
+            if (typeof container === 'string') {
+                const toast = document.createElement('div');
+                toast.className = 'position-fixed bottom-0 end-0 p-3';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = `
+                    <div class="toast show align-items-center text-white bg-danger border-0" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="bi bi-exclamation-triangle me-2"></i>${container}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 5000);
+            } else {
+                container.innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>${message}
+                    </div>
+                `;
+            }
+        }
+
+        // Menu toggle para mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Carrega as perguntas de gestão
+        async function loadManagementQuestions() {
+            try {
+                const result = await api.getManagementQuestions();
+                if (result.success) {
+                    questions = result.questions;
+                    renderCategories();
+                    loadSavedResponses();
+                } else {
+                    console.warn('Erro ao carregar perguntas da API, usando fallback local');
+                    questions = getGestaoQuestionsLocal();
+                    renderCategories();
+                    loadSavedResponses();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar perguntas:', error);
+                console.warn('Usando perguntas locais como fallback');
+                questions = getGestaoQuestionsLocal();
+                renderCategories();
+                loadSavedResponses();
+            }
+        }
+
+        // Fallback: perguntas locais sem necessidade de API
+        function getGestaoQuestionsLocal() {
+            return [
+                {
+                    id: 'G1',
+                    area: 'G1',
+                    texto: 'O plano estratégico da empresa é claro, comunicado e alinhado a toda a organização?',
+                    categoria: 'Planejamento Estratégico',
+                    tipo: 'multipla',
+                    ordem: 1,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não existe ou não é comunicado', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente definido e comunicado', cor: '#ffc107' },
+                        { valor: 2, texto: 'Totalmente definido e alinhado', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G2',
+                    area: 'G2',
+                    texto: 'As responsabilidades e hierarquias estão claramente definidas e documentadas?',
+                    categoria: 'Estrutura Organizacional',
+                    tipo: 'multipla',
+                    ordem: 2,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não definidas ou documentadas', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente documentadas', cor: '#ffc107' },
+                        { valor: 2, texto: 'Totalmente documentadas e conhecidas', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G3',
+                    area: 'G3',
+                    texto: 'A comunicação interna é eficiente e há canais abertos para feedback?',
+                    categoria: 'Comunicação Interna',
+                    tipo: 'multipla',
+                    ordem: 3,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Ineficiente ou inexistente', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente eficiente', cor: '#ffc107' },
+                        { valor: 2, texto: 'Muito eficiente com canais abertos', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G4',
+                    area: 'G4',
+                    texto: 'As metas são mensuráveis, alinhadas e o desempenho é avaliado regularmente?',
+                    categoria: 'Gestão de Metas',
+                    tipo: 'multipla',
+                    ordem: 4,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não há sistema formal de metas', cor: '#dc3545' },
+                        { valor: 1, texto: 'Sistema parcial ou inconsistente', cor: '#ffc107' },
+                        { valor: 2, texto: 'Sistema completo e regularmente avaliado', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G5',
+                    area: 'G5',
+                    texto: 'As reuniões são produtivas, com agenda clara e resultam em decisões documentadas?',
+                    categoria: 'Gestão de Reuniões',
+                    tipo: 'multipla',
+                    ordem: 5,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Reuniões desorganizadas', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente organizadas', cor: '#ffc107' },
+                        { valor: 2, texto: 'Bem estruturadas com decisões documentadas', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G6',
+                    area: 'G6',
+                    texto: 'Os processos-chave são documentados, padronizados e seguidos consistentemente?',
+                    categoria: 'Processos e Procedimentos',
+                    tipo: 'multipla',
+                    ordem: 6,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não documentados ou não padronizados', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente documentados', cor: '#ffc107' },
+                        { valor: 2, texto: 'Completamente documentados e padronizados', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G7',
+                    area: 'G7',
+                    texto: 'Existem KPIs definidos, monitorados e usados para tomada de decisão?',
+                    categoria: 'Indicadores de Desempenho',
+                    tipo: 'multipla',
+                    ordem: 7,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não existem KPIs formalizados', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente implantados', cor: '#ffc107' },
+                        { valor: 2, texto: 'Completamente implantados e monitorados', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G8',
+                    area: 'G8',
+                    texto: 'Há planos de desenvolvimento profissional e programas de capacitação contínua?',
+                    categoria: 'Desenvolvimento de Pessoas',
+                    tipo: 'multipla',
+                    ordem: 8,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não há programa de desenvolvimento', cor: '#dc3545' },
+                        { valor: 1, texto: 'Programa básico ou ocasional', cor: '#ffc107' },
+                        { valor: 2, texto: 'Programa robusto e contínuo', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G9',
+                    area: 'G9',
+                    texto: 'Existe sistema formal de avaliação de desempenho com feedback regular?',
+                    categoria: 'Avaliação de Desempenho',
+                    tipo: 'multipla',
+                    ordem: 9,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não existe sistema formal', cor: '#dc3545' },
+                        { valor: 1, texto: 'Sistema informal ou irregular', cor: '#ffc107' },
+                        { valor: 2, texto: 'Sistema formal com feedback regular', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G10',
+                    area: 'G10',
+                    texto: 'A documentação organizacional é mantida, atualizada e facilmente acessível?',
+                    categoria: 'Documentação e Registro',
+                    tipo: 'multipla',
+                    ordem: 10,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Desorganizada ou inacessível', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente organizada', cor: '#ffc107' },
+                        { valor: 2, texto: 'Bem organizada e facilmente acessível', cor: '#28a745' }
+                    ]
+                },
+                {
+                    id: 'G11',
+                    area: 'G11',
+                    texto: 'Existem controles e auditorias para garantir conformidade e qualidade?',
+                    categoria: 'Controle e Conformidade',
+                    tipo: 'multipla',
+                    ordem: 11,
+                    diagnostico: 'gestao',
+                    opcoes: [
+                        { valor: 0, texto: 'Não existem controles formais', cor: '#dc3545' },
+                        { valor: 1, texto: 'Parcialmente implantados', cor: '#ffc107' },
+                        { valor: 2, texto: 'Completamente implantados e auditados', cor: '#28a745' }
+                    ]
+                }
+            ];
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('managementCategories');
+            let html = '';
+            
+            questions.forEach((question, index) => {
+                const response = responses[question.id] || '';
+                
+                html += `
+                    <div class="category-card">
+                        <div class="category-header">
+                            <div class="category-title">
+                                <i class="bi bi-diagram-3"></i>
+                                <h4 class="mb-0">${question.categoria || question.category}</h4>
+                            </div>
+                            <p class="category-description">Categoria ${index + 1} de 11</p>
+                            <div class="category-progress">
+                                <span class="badge bg-light text-dark">Pergunta ${index + 1}</span>
+                                <span class="badge bg-${response ? getColorBadge(response) : 'secondary'}">
+                                    ${response ? getColorLabel(response) : 'Não respondido'}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="category-body">
+                            <div class="question-title">${question.texto || question.question || 'Como você avalia esta categoria?'}</div>
+                            
+                            <div class="color-options">
+                                <div class="color-option red ${response === 'vermelho' ? 'selected' : ''}" 
+                                     data-question="${question.id}" data-value="vermelho">
+                                    <div class="color-indicator red">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="color-label">Disfuncional</div>
+                                    <div class="color-description">${getOptionDescription(question.opcoes || question.options, 'vermelho')}</div>
+                                    <div class="color-details">
+                                        <i class="bi bi-lightning-charge"></i> Necessita atenção urgente
+                                    </div>
+                                </div>
+                                
+                                <div class="color-option yellow ${response === 'amarelo' ? 'selected' : ''}" 
+                                     data-question="${question.id}" data-value="amarelo">
+                                    <div class="color-indicator yellow">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                    </div>
+                                    <div class="color-label">Em Desenvolvimento</div>
+                                    <div class="color-description">${getOptionDescription(question.opcoes || question.options, 'amarelo')}</div>
+                                    <div class="color-details">
+                                        <i class="bi bi-tools"></i> Área para melhoria
+                                    </div>
+                                </div>
+                                
+                                <div class="color-option green ${response === 'verde' ? 'selected' : ''}" 
+                                     data-question="${question.id}" data-value="verde">
+                                    <div class="color-indicator green">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                    <div class="color-label">Alta Performance</div>
+                                    <div class="color-description">${getOptionDescription(question.opcoes || question.options, 'verde')}</div>
+                                    <div class="color-details">
+                                        <i class="bi bi-star"></i> Excelência na gestão
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Adiciona event listeners às opções
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = this.dataset.question;
+                    const value = this.dataset.value;
+                    
+                    // Remove seleção de outras opções para esta pergunta
+                    document.querySelectorAll(`[data-question="${questionId}"]`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Adiciona seleção à opção clicada
+                    this.classList.add('selected');
+                    
+                    // Salva resposta
+                    responses[questionId] = value;
+                    
+                    // Atualiza badge da categoria
+                    const badge = this.closest('.category-card').querySelector('.category-progress .badge:last-child');
+                    badge.className = `badge bg-${getColorBadge(value)}`;
+                    badge.textContent = getColorLabel(value);
+                    
+                    // Atualiza progresso
+                    updateProgress();
+                    
+                    // Salva automaticamente
+                    saveDraft();
+                });
+            });
+            
+            updateProgress();
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'VISÃO E PLANEJAMENTO': 'bi-bullseye',
+                'COMPETÊNCIA ANALÍTICA': 'bi-bar-chart',
+                'INDICADORES E METAS': 'bi-speedometer2',
+                'DOMÍNIO TECNOLÓGICO': 'bi-cpu',
+                'PROCESSOS E MELHORIA CONTÍNUA': 'bi-diagram-3',
+                'EXECUÇÃO DISCIPLINADA': 'bi-check2-circle',
+                'FEEDBACK E CORREÇÃO RÁPIDA': 'bi-chat-square-quote',
+                'MENTALIDADE DATA-DRIVEN': 'bi-database',
+                'COMUNICAÇÃO ASSERTIVA': 'bi-megaphone',
+                'ORIENTAÇÃO AO CLIENTE': 'bi-person-heart',
+                'CAPACIDADE DE PRIORIZAÇÃO': 'bi-filter'
+            };
+            return icons[category] || 'bi-question-circle';
+        }
+
+        function getOptionDescription(options, value) {
+            if (!options || !Array.isArray(options)) return '';
+            // Procura pela opção usando 'valor' em vez de 'value'
+            const option = options.find(opt => {
+                // Suporta ambos os formatos: valor numérico ou string
+                if (value === 'vermelho') return opt.valor === 0 || opt.value === 'vermelho';
+                if (value === 'amarelo') return opt.valor === 1 || opt.value === 'amarelo';
+                if (value === 'verde') return opt.valor === 2 || opt.value === 'verde';
+                return opt.valor === value || opt.value === value;
+            });
+            // Retorna 'texto' se existir, senão 'description'
+            return option ? (option.texto || option.description || '') : '';
+        }
+
+        function getColorBadge(color) {
+            switch(color) {
+                case 'verde': return 'success';
+                case 'amarelo': return 'warning';
+                case 'vermelho': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        function getColorLabel(color) {
+            switch(color) {
+                case 'verde': return 'Alta Performance';
+                case 'amarelo': return 'Em Desenvolvimento';
+                case 'vermelho': return 'Disfuncional';
+                default: return 'Não respondido';
+            }
+        }
+
+        function updateProgress() {
+            answeredCount = Object.keys(responses).length;
+            const percentage = Math.round((answeredCount / 11) * 100);
+            
+            document.getElementById('answeredCount').textContent = answeredCount;
+            document.getElementById('progressPercentage').textContent = percentage + '%';
+            document.getElementById('progressBar').style.width = percentage + '%';
+            
+            // Conta cores
+            const colors = Object.values(responses);
+            const greenCount = colors.filter(c => c === 'verde').length;
+            const yellowCount = colors.filter(c => c === 'amarelo').length;
+            const redCount = colors.filter(c => c === 'vermelho').length;
+            
+            document.getElementById('greenCount').textContent = greenCount;
+            document.getElementById('yellowCount').textContent = yellowCount;
+            document.getElementById('redCount').textContent = redCount;
+            
+            // Atualiza botão de submit
+            const submitBtn = document.getElementById('submitBtn');
+            if (answeredCount === 11) {
+                submitBtn.classList.remove('btn-primary');
+                submitBtn.classList.add('btn-success');
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Ver Análise e Finalizar';
+            } else {
+                submitBtn.classList.remove('btn-success');
+                submitBtn.classList.add('btn-primary');
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Finalizar Questionário';
+            }
+        }
+
+        async function saveDraft() {
+            try {
+                // Salva no localStorage
+                const draft = {
+                    responses,
+                    lastSaved: new Date().toISOString(),
+                    answeredCount
+                };
+                localStorage.setItem('management_diagnostic_draft', JSON.stringify(draft));
+                
+                showSuccess('Rascunho salvo com sucesso!');
+            } catch (error) {
+                console.error('Erro ao salvar rascunho:', error);
+            }
+        }
+
+        function loadSavedResponses() {
+            try {
+                const draft = JSON.parse(localStorage.getItem('management_diagnostic_draft'));
+                if (draft && draft.responses) {
+                    responses = draft.responses;
+                    answeredCount = draft.answeredCount || 0;
+                    
+                    // Atualiza interface
+                    updateProgress();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar rascunho:', error);
+            }
+        }
+
+        async function submitManagementDiagnostic() {
+            // Valida se todas as categorias foram respondidas
+            if (answeredCount < 11) {
+                const unanswered = 11 - answeredCount;
+                alert(`Você precisa responder mais ${unanswered} categoria${unanswered > 1 ? 's' : ''} antes de finalizar.`);
+                return;
+            }
+            
+            try {
+                // Gera análise preliminar
+                const result = generateManagementAnalysis(responses);
+                const analysis = result.analysis;
+                
+                // Preenche modal com análise
+                document.getElementById('overallLevel').textContent = analysis.overall.label;
+                document.getElementById('overallLevel').className = `display-6 fw-bold mb-3 text-${analysis.overall.color}`;
+                document.getElementById('overallScore').textContent = `Score: ${analysis.overall.percentage}%`;
+                
+                let analysisHtml = `
+                    <div class="alert alert-${analysis.overall.color}">
+                        <h5><i class="bi bi-chat-square-quote"></i> Devolutiva</h5>
+                        <p>${analysis.overall.devolutiva}</p>
+                    </div>
+                    
+                    <div class="alert alert-light">
+                        <h5><i class="bi bi-lightning"></i> Ação Imediata</h5>
+                        <p>${analysis.overall.acaoImediata}</p>
+                    </div>
+                    
+                    <h5 class="mt-4">Distribuição das Categorias</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            <div class="color-indicator green mb-2 mx-auto"></div>
+                            <h3>${analysis.distribution.verde}</h3>
+                            <p class="text-muted">Verde (Alta Performance)</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="color-indicator yellow mb-2 mx-auto"></div>
+                            <h3>${analysis.distribution.amarelo}</h3>
+                            <p class="text-muted">Amarelo (Desenvolvimento)</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="color-indicator red mb-2 mx-auto"></div>
+                            <h3>${analysis.distribution.vermelho}</h3>
+                            <p class="text-muted">Vermelho (Crítico)</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Adiciona categorias críticas se houver
+                if (analysis.categories.critical.length > 0) {
+                    analysisHtml += `
+                        <h5><i class="bi bi-exclamation-triangle text-danger"></i> Categorias Críticas</h5>
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                ${analysis.categories.critical.map(cat => `<li><strong>${cat.name}</strong></li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('analysisContent').innerHTML = analysisHtml;
+                
+                // Mostra modal
+                const modal = new bootstrap.Modal(document.getElementById('analysisModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Erro ao gerar análise:', error);
+                alert('Erro ao gerar análise: ' + error.message);
+            }
+        }
+
+        function generateManagementAnalysis(responses) {
+            const categories = [
+                { id: "G1", name: "Planejamento Estratégico", weight: 3 },
+                { id: "G2", name: "Estrutura Organizacional", weight: 2 },
+                { id: "G3", name: "Comunicação Interna", weight: 2 },
+                { id: "G4", name: "Gestão de Metas", weight: 3 },
+                { id: "G5", name: "Gestão de Reuniões", weight: 1 },
+                { id: "G6", name: "Processos e Procedimentos", weight: 3 },
+                { id: "G7", name: "Indicadores de Desempenho", weight: 3 },
+                { id: "G8", name: "Desenvolvimento de Pessoas", weight: 2 },
+                { id: "G9", name: "Avaliação de Desempenho", weight: 2 },
+                { id: "G10", name: "Documentação e Registro", weight: 2 },
+                { id: "G11", name: "Controle e Conformidade", weight: 2 }
+            ];
+            
+            const colorScores = { "vermelho": 0, "amarelo": 1, "verde": 2 };
+            
+            let totalScore = 0;
+            let maxScore = 0;
+            const categoryDetails = [];
+            let redCount = 0, yellowCount = 0, greenCount = 0;
+            
+            categories.forEach(category => {
+                const response = responses[category.id] || "vermelho";
+                const score = colorScores[response] || 0;
+                const weightedScore = score * category.weight;
+                
+                totalScore += weightedScore;
+                maxScore += 2 * category.weight;
+                
+                // Conta cores
+                if (response === "verde") greenCount++;
+                else if (response === "amarelo") yellowCount++;
+                else redCount++;
+                
+                categoryDetails.push({
+                    id: category.id,
+                    name: category.name,
+                    response: response,
+                    score: score,
+                    weightedScore: weightedScore,
+                    priority: response === "vermelho" ? "ALTA" : response === "amarelo" ? "MÉDIA" : "BAIXA"
+                });
+            });
+            
+            const overallPercentage = Math.round((totalScore / maxScore) * 100);
+            
+            // Determina nível geral (mesma lógica do backend)
+            let overallLevel, overallColor, overallLabel, devolutiva, acaoImediata;
+            
+            if (overallPercentage >= 80) {
+                overallLevel = "GESTÃO CONSOLIDADA";
+                overallColor = "success";
+                overallLabel = "SINAL VERDE";
+                devolutiva = "Sua organização possui processos bem estruturados e uma gestão madura. Os indicadores estão em linha, a comunicação flui, e há clareza nas responsabilidades. O desafio agora é escalar e otimizar continuamente para manter competitividade.";
+                acaoImediata = "Mantenha a excelência atual. Foque em otimizar as categorias amarelas. Documente as melhores práticas para replicar em toda a empresa.";
+            } else if (overallPercentage >= 50) {
+                overallLevel = "GESTÃO EM TRANSIÇÃO";
+                overallColor = "warning";
+                overallLabel = "SINAL AMARELO";
+                devolutiva = "Existem boas iniciativas, mas faltam consistência e padronização. Alguns processos estão definidos, mas nem todos são seguidos rigorosamente. Há comunicação, mas pode ser mais clara e fluida. O feedback é ocasional, não rotina. Indicadores existem, mas precisam de maior rigor.";
+                acaoImediata = "Priorize implementar os 3 pontos críticos nos próximos 30 dias. Defina responsáveis claros. Estabeleça acompanhamento mensal.";
+            } else {
+                overallLevel = "GESTÃO DESORGANIZADA";
+                overallColor = "danger";
+                overallLabel = "SINAL VERMELHO";
+                devolutiva = "A organização opera de forma pouco estruturada. Processos não são padronizados. Responsabilidades são difusas. Faltam indicadores e métricas. Comunicação é ineficiente. Há risco significativo de inconsistências, erros e perda de oportunidades. Uma intervenção estruturada é urgente.";
+                acaoImediata = "Crie um plano de ação de 90 dias. Comece pelos 3 processos-chave mais críticos. Designe um responsável pela transformação. Estabeleça check-ins semanais.";
+            }
+            
+            return {
+                analysis: {
+                    overall: {
+                        score: totalScore,
+                        maxScore: maxScore,
+                        percentage: overallPercentage,
+                        level: overallLevel,
+                        color: overallColor,
+                        label: overallLabel,
+                        devolutiva: devolutiva,
+                        acaoImediata: acaoImediata
+                    },
+                    categories: {
+                        critical: categoryDetails.filter(cat => cat.response === "vermelho"),
+                        attention: categoryDetails.filter(cat => cat.response === "amarelo"),
+                        strong: categoryDetails.filter(cat => cat.response === "verde"),
+                        all: categoryDetails
+                    },
+                    distribution: {
+                        verde: greenCount,
+                        amarelo: yellowCount,
+                        vermelho: redCount,
+                        total: categories.length
+                    }
+                }
+            };
+        }
+
+        async function confirmSubmit() {
+            try {
+                // Garante autenticação atualizada antes de salvar
+                await ensureAuthReady();
+                
+                // Obtém dados do usuário
+                const userData = JSON.parse(localStorage.getItem('user_data') || sessionStorage.getItem('user_data') || '{}');
+                const companyId = userData.companyId || userData.id || '';
+                
+                // Envia respostas
+                const result = await api.saveManagementDiagnostic(responses, companyId);
+                
+                if (result.success) {
+                    // Limpa rascunho
+                    localStorage.removeItem('management_diagnostic_draft');
+                    
+                    // Atualiza modal para mostrar sucesso
+                    const savedMessage = document.createElement('div');
+                    savedMessage.className = 'alert alert-success mt-3';
+                    savedMessage.innerHTML = '<i class="bi bi-check-circle"></i> Diagnóstico salvo com sucesso! Você pode consultá-lo no dashboard.';
+                    document.getElementById('analysisContent').appendChild(savedMessage);
+                    
+                    // Oculta botões de ação e mostra botão "Voltar ao Dashboard"
+                    const continueBtn = document.querySelector('[data-bs-dismiss="modal"]');
+                    const confirmBtn = document.querySelector('.modal-footer .btn-primary');
+                    if (continueBtn) continueBtn.classList.add('d-none');
+                    if (confirmBtn) confirmBtn.classList.add('d-none');
+                    
+                    const dashboardBtn = document.getElementById('btnBackToDashboard');
+                    if (dashboardBtn) dashboardBtn.classList.remove('d-none');
+                    
+                    showSuccess('Raio X de Gestão salvo com sucesso!');
+                } else {
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'alert alert-danger mt-3';
+                    errorMessage.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Erro ao salvar: ${result.message}`;
+                    document.getElementById('analysisContent').appendChild(errorMessage);
+                }
+            } catch (error) {
+                console.error('Erro ao enviar questionário:', error);
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'alert alert-danger mt-3';
+                errorMessage.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Erro: ${error.message}`;
+                document.getElementById('analysisContent').appendChild(errorMessage);
+            }
+        }
+
+        async function ensureAuthReady() {
+            try {
+                console.log('🔐 Sincronizando autenticação antes de salvar...');
+                if (window.auth) {
+                    await auth.init();
+                    console.log('✅ Auth inicializado, token:', auth.token ? auth.token.substring(0, 20) + '...' : 'NÃO ENCONTRADO');
+                    
+                    if (auth.token && window.api && typeof api.setToken === 'function') {
+                        api.setToken(auth.token);
+                        console.log('✅ Token atualizado na API:', api.token ? api.token.substring(0, 20) + '...' : 'NÃO DEFINIDO');
+                    } else {
+                        console.error('❌ Falha: auth.token ou api não disponível', { 
+                            authToken: !!auth.token, 
+                            apiAvailable: !!window.api 
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Erro ao inicializar autenticação:', error);
+            }
+        }
+
+        // Inicializa questionário
+        document.addEventListener('DOMContentLoaded', async function() {
+            await ensureAuthReady();
+            loadManagementQuestions();
+            if (typeof updateUserInfo === 'function') {
+                updateUserInfo();
+            }
+        });
+    </script>
+</body>
+</html>
